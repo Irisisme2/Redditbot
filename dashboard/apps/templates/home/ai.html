@@ -1,0 +1,336 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}🤖 AI / Prompt Manager{% endblock title %}
+
+{% block stylesheets %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<style>
+  body {
+    background-color: #f7f9fc;
+    color: #495057;
+  }
+  .dark-mode {
+    background-color: #2c2f34;
+    color: #d4d4d4;
+  }
+  .card {
+    border-radius: 1rem;
+    box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+  }
+  .dark-mode .card {
+    background-color: #383c44;
+  }
+  .progress {
+    height: 20px;
+    border-radius: 1rem;
+  }
+  .btn {
+    border-radius: 0.5rem;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .header-actions button {
+    margin-bottom: 0.5rem;
+  }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+  <div class="row justify-content-center">
+    <div class="col-xl-10">
+      <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+          <h3 class="mb-0">🤖 AI / Prompt Manager</h3>
+          <button class="btn btn-sm btn-light toggle-dark" onclick="toggleDarkMode()">🌓 Tryb ciemny</button>
+        </div>
+        <div class="card-body">
+          <!-- API Key -->
+          <div class="form-group">
+            <label for="apiKeyInput">🔑 Klucz API OpenAI</label>
+            <input type="password" id="apiKeyInput" class="form-control" placeholder="Wpisz lub wklej swój klucz API" />
+            <small class="form-text text-muted">Klucz jest zapisywany lokalnie w przeglądarce (localStorage)</small>
+            <button class="btn btn-sm btn-outline-primary mt-2" onclick="saveApiKey()">💾 Zapisz klucz API</button>
+          </div>
+
+          <!-- System prompt -->
+          <div class="form-group mt-4">
+            <label for="systemPrompt">📝 Prompt systemowy</label>
+            <textarea id="systemPrompt" class="form-control" rows="5" placeholder="Wpisz prompt systemowy..."></textarea>
+          </div>
+
+          <!-- Token counter -->
+          <div class="mb-4">
+            <label>📊 Licznik tokenów (dziennie)</label>
+            <div class="progress">
+              <div id="tokenProgress" class="progress-bar bg-success" role="progressbar" style="width: 30%;">3000 / 10000</div>
+            </div>
+          </div>
+
+          <!-- Model selector -->
+          <div class="form-group">
+            <label for="modelSelect">🧠 Model aktualny</label>
+            <select id="modelSelect" class="form-control">
+              <option value="gpt-4-turbo" selected>GPT-4 Turbo</option>
+              <option value="gpt-4">GPT-4</option>
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+              <option value="llama-2">LLaMA-2 (Mock)</option>
+            </select>
+          </div>
+
+          <!-- Live prompt test -->
+          <div class="form-group">
+            <label for="testPrompt">🔁 Test promptu</label>
+            <input type="text" id="testPrompt" class="form-control mb-2" placeholder="Wpisz prompt testowy..." />
+            <button class="btn btn-primary btn-block" onclick="testPrompt()">🚀 Wyślij i zobacz odpowiedź</button>
+          </div>
+          <div class="form-group">
+            <label>📥 Odpowiedź AI:</label>
+            <div id="aiResponse" class="border p-3 rounded" style="min-height: 80px; background: #f1f3f6;"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex justify-content-between flex-wrap header-actions">
+            <button class="btn btn-danger" onclick="resetContext()">🛑 Resetuj kontekst</button>
+            <button class="btn btn-success" onclick="savePrompt()">💾 Zapisz prompt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nowa sekcja: Zarządzanie AI i komentarzami -->
+      <div class="card">
+        <div class="card-header">
+          <h4>⚙️ Panel zarządzania AI – komentarze i wiadomości</h4>
+        </div>
+        <div class="card-body">
+
+          <!-- Tryb analizy postów i komentarzy -->
+          <div class="form-group">
+            <label>🧠 Tryb analizy postów i komentarzy</label>
+            <select id="analysisMode" class="form-control mb-3">
+              <option value="comment_only" selected>Analiza tylko komentarzy</option>
+              <option value="post_and_comments">Analiza najpierw całego posta, potem komentarzy</option>
+            </select>
+            <small class="form-text text-muted mb-3">
+              Wybierz sposób analizowania komentarzy przez AI.
+            </small>
+            <button class="btn btn-outline-primary" onclick="runAnalysis()">🚀 Uruchom analizę AI</button>
+          </div>
+
+          <hr>
+
+          <!-- Załaduj komentarze z pliku .txt -->
+          <div class="form-group">
+            <label for="commentsFile">📂 Załaduj komentarze z pliku (.txt)</label>
+            <input type="file" class="form-control-file mb-2" id="commentsFile" accept=".txt" />
+            <button class="btn btn-outline-secondary" onclick="uploadComments()">📤 Załaduj komentarze</button>
+            <small id="fileUploadStatus" class="form-text text-success mt-1"></small>
+          </div>
+
+          <hr>
+
+          <!-- Wysyłanie wiadomości do losowych użytkowników -->
+          <div class="form-group">
+            <label>📨 Wysyłanie wiadomości do losowych użytkowników z subreddita</label>
+            <input type="text" id="targetSubreddit" class="form-control mb-2" placeholder="Wpisz nazwę subreddita, np. python" />
+            <textarea id="messageText" class="form-control mb-2" rows="3" placeholder="Wpisz treść wiadomości do wysłania..."></textarea>
+            <button class="btn btn-outline-success" onclick="sendRandomMessages()">✉️ Wyślij wiadomości (limit 5-6 dziennie)</button>
+            <small id="messageSendStatus" class="form-text text-info mt-1"></small>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+  // Dark mode toggle
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+  }
+
+  // Save API key to localStorage
+  function saveApiKey() {
+    const key = document.getElementById('apiKeyInput').value.trim();
+    if (!key) {
+      alert('⚠️ Wpisz klucz API!');
+      return;
+    }
+    localStorage.setItem('OPENAI_API_KEY', key);
+    alert('✅ Klucz API zapisany lokalnie.');
+  }
+
+  // Load API key on page load
+  window.onload = () => {
+    const savedKey = localStorage.getItem('OPENAI_API_KEY');
+    if (savedKey) {
+      document.getElementById('apiKeyInput').value = savedKey;
+    }
+  };
+
+  // Test prompt: send to backend with API key
+  async function testPrompt() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const prompt = document.getElementById('testPrompt').value.trim();
+    const systemPrompt = document.getElementById('systemPrompt').value.trim();
+    const model = document.getElementById('modelSelect').value;
+
+    if (!apiKey) {
+      alert('⚠️ Wpisz klucz API przed testem promptu!');
+      return;
+    }
+    if (!prompt) {
+      alert('⚠️ Wpisz prompt testowy!');
+      return;
+    }
+
+    const fullPrompt = systemPrompt ? systemPrompt + "\n\nUser: " + prompt : prompt;
+
+    document.getElementById('aiResponse').innerHTML = "⏳ Ładowanie...";
+
+    try {
+      const response = await axios.post('/api/test_prompt', {
+        api_key: apiKey,
+        prompt: fullPrompt,
+        model: model
+      });
+      if (response.data.error) {
+        document.getElementById('aiResponse').innerHTML = `<span style="color:red;">⚠️ Błąd: ${response.data.error}</span>`;
+      } else {
+        document.getElementById('aiResponse').innerHTML = response.data.response;
+      }
+    } catch (err) {
+      document.getElementById('aiResponse').innerHTML = `<span style="color:red;">⚠️ Błąd sieci lub serwera.</span>`;
+      console.error(err);
+    }
+  }
+
+  function resetContext() {
+    if (confirm('🛑 Na pewno chcesz zresetować kontekst AI?')) {
+      alert('✅ Kontekst został zresetowany.');
+      // Tutaj możesz wyczyścić lokalne dane itp.
+    }
+  }
+
+  function savePrompt() {
+    const prompt = document.getElementById('systemPrompt').value;
+    alert('💾 Prompt zapisany lokalnie:\n\n' + prompt);
+    // Tu możesz dodać zapis do backendu albo localStorage
+  }
+
+  // --- Nowe funkcje dla zarządzania AI ---
+
+  async function runAnalysis() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const mode = document.getElementById('analysisMode').value;
+    if (!apiKey) {
+      alert('⚠️ Wpisz klucz API!');
+      return;
+    }
+    document.getElementById('aiResponse').innerHTML = '⏳ Uruchamiam analizę AI...';
+
+    try {
+      const response = await axios.post('/api/analyze_comments', {
+        api_key: apiKey,
+        analysis_mode: mode
+      });
+      if (response.data.error) {
+        document.getElementById('aiResponse').innerHTML = `<span style="color:red;">⚠️ Błąd: ${response.data.error}</span>`;
+      } else {
+        document.getElementById('aiResponse').innerHTML = response.data.result || '✅ Analiza zakończona pomyślnie.';
+      }
+    } catch (err) {
+      document.getElementById('aiResponse').innerHTML = `<span style="color:red;">⚠️ Błąd sieci lub serwera.</span>`;
+      console.error(err);
+    }
+  }
+
+  function uploadComments() {
+    const fileInput = document.getElementById('commentsFile');
+    const statusEl = document.getElementById('fileUploadStatus');
+    if (!fileInput.files.length) {
+      alert('⚠️ Wybierz plik .txt do załadowania!');
+      return;
+    }
+    const file = fileInput.files[0];
+    if (file.type !== 'text/plain') {
+      alert('⚠️ Proszę wybrać plik tekstowy (.txt)!');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const content = e.target.result;
+      statusEl.textContent = '⏳ Wysyłam komentarze do serwera...';
+
+      try {
+        const apiKey = document.getElementById('apiKeyInput').value.trim();
+        if (!apiKey) {
+          alert('⚠️ Wpisz klucz API!');
+          statusEl.textContent = '';
+          return;
+        }
+        const response = await axios.post('/api/upload_comments', {
+          api_key: apiKey,
+          comments_text: content
+        });
+        if (response.data.success) {
+          statusEl.textContent = '✅ Komentarze zostały załadowane.';
+        } else {
+          statusEl.textContent = '⚠️ Błąd podczas ładowania komentarzy.';
+        }
+      } catch (err) {
+        statusEl.textContent = '⚠️ Błąd sieci lub serwera.';
+        console.error(err);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function sendRandomMessages() {
+    const apiKey = document.getElementById('apiKeyInput').value.trim();
+    const subreddit = document.getElementById('targetSubreddit').value.trim();
+    const message = document.getElementById('messageText').value.trim();
+    const statusEl = document.getElementById('messageSendStatus');
+
+    if (!apiKey) {
+      alert('⚠️ Wpisz klucz API!');
+      return;
+    }
+    if (!subreddit) {
+      alert('⚠️ Wpisz nazwę subreddita!');
+      return;
+    }
+    if (!message) {
+      alert('⚠️ Wpisz wiadomość do wysłania!');
+      return;
+    }
+
+    statusEl.textContent = '⏳ Wysyłam wiadomości...';
+
+    try {
+      const response = await axios.post('/api/send_messages', {
+        api_key: apiKey,
+        subreddit: subreddit,
+        message: message
+      });
+      if (response.data.sent_count) {
+        statusEl.textContent = `✅ Wysłano wiadomości do ${response.data.sent_count} użytkowników.`;
+      } else if (response.data.error) {
+        statusEl.textContent = `⚠️ Błąd: ${response.data.error}`;
+      } else {
+        statusEl.textContent = '⚠️ Nie wysłano żadnych wiadomości.';
+      }
+    } catch (err) {
+      statusEl.textContent = '⚠️ Błąd sieci lub serwera.';
+      console.error(err);
+    }
+  }
+</script>
+{% endblock javascripts %}

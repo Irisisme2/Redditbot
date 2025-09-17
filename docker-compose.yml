@@ -1,0 +1,8 @@
+services:
+  reddit-bot:
+    build: .
+    environment:
+      - GOLOGIN_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2ODcwMDczZWVjOTQyZWYzMTYxYzY5NTIiLCJ0eXBlIjoiZGV2Iiwiand0aWQiOiI2OGE2NjU4YTA0YTI4OTA3OWRhY2MwNzMifQ.ef9XKK6u1i40tYiSXNm8EargFSVt99pwkgJw8Lm6OAk
+      - ./profiles:/app/profiles
+    stdin_open: true
+    tty: true

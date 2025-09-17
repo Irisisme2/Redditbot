@@ -1,0 +1,227 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Panel Zarządzania{% endblock title %}
+
+{% block stylesheets %}
+<style>
+  .section-header {
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: #333;
+  }
+  .card {
+    margin-bottom: 1.5rem;
+  }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- 3. Logowanie i sesje -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Logowanie i sesje</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="cookiesBehavior" checked>
+        <label class="form-check-label" for="cookiesBehavior">Zachowanie cookies</label>
+      </div>
+      <div class="mb-3">
+        <label>Użycie proxy:</label>
+        <select class="form-select">
+          <option>Brak</option>
+          <option>Stały proxy</option>
+          <option>Rotacja proxy</option>
+        </select>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="autoLogin" checked>
+        <label class="form-check-label" for="autoLogin">Automatyczne logowanie</label>
+      </div>
+      <button class="btn btn-secondary">Resetuj sesję</button>
+    </div>
+  </div>
+
+  <!-- 4. Rozgrzewka konta (Warm-up) -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Rozgrzewka konta (Warm-up)</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="enableWarmup" checked>
+        <label class="form-check-label" for="enableWarmup">Włącz rozgrzewkę</label>
+      </div>
+      <div class="mb-3">
+        <label>Czas trwania rozgrzewki (minuty):</label>
+        <input type="number" class="form-control" value="30" min="1" max="240">
+      </div>
+      <div class="mb-3">
+        <label>Aktywności podczas rozgrzewki:</label>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="activityScroll" checked>
+          <label class="form-check-label" for="activityScroll">Scrollowanie</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="activityUpvotes" checked>
+          <label class="form-check-label" for="activityUpvotes">Upvoty</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="activityWatchVideos">
+          <label class="form-check-label" for="activityWatchVideos">Oglądanie filmów</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="activityComments" checked>
+          <label class="form-check-label" for="activityComments">Komentowanie</label>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label>Subreddit(y) do rozgrzewki:</label>
+        <input type="text" class="form-control" placeholder="np. r/funny, r/news">
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Sprawdzanie shadowbana -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Sprawdzanie shadowbana</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label>Konto kontrolne do sprawdzania shadowbana:</label>
+        <select class="form-select">
+          <option>Wybierz konto</option>
+          <option>user1@example.com</option>
+          <option>user2@example.com</option>
+        </select>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="autoShadowbanCheck" checked>
+        <label class="form-check-label" for="autoShadowbanCheck">Automatyczne sprawdzanie statusu kont</label>
+      </div>
+      <div class="mb-3">
+        <label>Harmonogram sprawdzania:</label>
+        <input type="text" class="form-control" placeholder="np. codziennie o 10:00">
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="shadowbanNotifications" checked>
+        <label class="form-check-label" for="shadowbanNotifications">Powiadomienia o shadowbanie (email/panel)</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Komentowanie i AI -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Komentowanie i AI</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="enableAIComments" checked>
+        <label class="form-check-label" for="enableAIComments">Włącz komentowanie AI</label>
+      </div>
+      <div class="mb-3">
+        <label>Wybór silnika AI:</label>
+        <select class="form-select">
+          <option>Deepseek</option>
+          <option>GPT</option>
+          <option>Inny</option>
+        </select>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="analyzePostBeforeComment" checked>
+        <label class="form-check-label" for="analyzePostBeforeComment">Analiza całego posta przed komentarzem</label>
+      </div>
+      <div class="mb-3">
+        <label>Załaduj własne komentarze (.txt):</label>
+        <input type="file" class="form-control" accept=".txt">
+      </div>
+      <div class="mb-3">
+        <label>Limit dzienny komentarzy na konto:</label>
+        <input type="number" class="form-control" value="10" min="1" max="100">
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Wysyłanie wiadomości do użytkowników -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Wysyłanie wiadomości do użytkowników</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="enableMessaging" checked>
+        <label class="form-check-label" for="enableMessaging">Włącz wysyłanie wiadomości</label>
+      </div>
+      <div class="mb-3">
+        <label>Lista subredditów do wyszukiwania użytkowników:</label>
+        <input type="text" class="form-control" placeholder="np. r/funny, r/news">
+      </div>
+      <div class="mb-3">
+        <label>Treść wiadomości:</label>
+        <textarea class="form-control" rows="3" placeholder="Treść wiadomości do wysłania..."></textarea>
+      </div>
+      <div class="mb-3">
+        <label>Limit dzienny wysyłania (ilość odbiorców):</label>
+        <input type="number" class="form-control" value="5" min="1" max="20">
+      </div>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="randomRecipients" checked>
+        <label class="form-check-label" for="randomRecipients">Losowy wybór odbiorców</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Dodawanie postów -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Dodawanie postów</div>
+    <div class="card-body">
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="enablePosting" checked>
+        <label class="form-check-label" for="enablePosting">Włącz dodawanie postów</label>
+      </div>
+      <div class="mb-3">
+        <label>Szablony postów / edycja treści postów:</label>
+        <textarea class="form-control" rows="4" placeholder="Tu wpisz szablony postów..."></textarea>
+      </div>
+      <div class="mb-3">
+        <label>Subreddit(y) docelowe do publikacji:</label>
+        <input type="text" class="form-control" placeholder="np. r/technology, r/science">
+      </div>
+      <small class="text-muted">* Automatyczne sprawdzanie zasad subreddita w trakcie implementacji</small>
+    </div>
+  </div>
+
+  <!-- 9. Wielokrotne konta i proxy -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-light section-header">Wielokrotne konta i proxy</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label>Przypisywanie oddzielnego proxy do każdego konta:</label>
+        <textarea class="form-control" rows="3" placeholder="Np. email:proxy"></textarea>
+      </div>
+      <div class="mb-3">
+        <label>Konfiguracja antidetect browser:</label>
+        <select class="form-select">
+          <option>Standardowa przeglądarka</option>
+          <option>Antidetect Browser 1</option>
+          <option>Antidetect Browser 2</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label>Monitorowanie statusu połączenia proxy dla każdego konta:</label>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="monitorProxyStatus" checked>
+          <label class="form-check-label" for="monitorProxyStatus">Włącz monitorowanie</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+  // Obsługa przełączników (checkbox)
+  document.querySelectorAll('.form-check-input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', e => {
+      console.log(`${e.target.id} ustawione na ${e.target.checked}`);
+      // Tutaj możesz dodać zapisywanie przez AJAX lub inne akcje
+    });
+  });
+</script>
+{% endblock javascripts %}

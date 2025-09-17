@@ -1,0 +1,181 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %} Konta Reddit {% endblock title %}
+
+{% block stylesheets %}
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+{% endblock stylesheets %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="header bg-gradient-primary pb-8 pt-5 pt-md-8">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-xl-12">
+        <div class="card">
+          <div class="card-header border-0">
+            <div class="row align-items-center">
+              <div class="col">
+                <h3 class="mb-0">📜 Lista kont</h3>
+              </div>
+              <div class="col text-right">
+                <button class="btn btn-sm btn-success mr-1" data-toggle="modal" data-target="#addAccountModal">
+                  ➕ Dodaj konto
+                </button>
+                <button class="btn btn-sm btn-warning mr-1" onclick="testSession()">
+                  🧪 Przetestuj sesję
+                </button>
+                <button class="btn btn-sm btn-primary mr-1" onclick="refreshSession()">
+                  🔄 Odśwież sesję
+                </button>
+                <button class="btn btn-sm btn-info" onclick="exportCSV()">
+                  📦 Eksport kont do CSV
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-items-center table-flush" id="accountsTable">
+              <thead class="thead-light">
+                <tr>
+                  <th scope="col">Email / Login</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Proxy</th>
+                  <th scope="col">Aktywność</th>
+                  <th scope="col">Akcje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>user1@example.com</td>
+                  <td><span class="badge badge-success">Aktywne</span></td>
+                  <td>123.45.67.89:8080</td>
+                  <td>Ostatnia aktywność: 10 min temu</td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" onclick="refreshAccount(this)">🔄</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAccount(this)">🗑</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>user2@example.com</td>
+                  <td><span class="badge badge-danger">Zablokowane</span></td>
+                  <td>98.76.54.32:3128</td>
+                  <td>Ostatnia aktywność: 2 dni temu</td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" onclick="refreshAccount(this)">🔄</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAccount(this)">🗑</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>user3@example.com</td>
+                  <td><span class="badge badge-warning">Wymaga uwagi</span></td>
+                  <td>–</td>
+                  <td>Brak aktywności</td>
+                  <td>
+                    <button class="btn btn-sm btn-primary" onclick="refreshAccount(this)">🔄</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteAccount(this)">🗑</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<!-- Modal: Dodaj konto -->
+<div class="modal fade" id="addAccountModal" tabindex="-1" role="dialog" aria-labelledby="addAccountModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addAccountModalLabel">➕ Dodaj konto</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Zamknij">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="addAccountForm">
+          <div class="form-group">
+            <label>Email / Login</label>
+            <input type="text" class="form-control" placeholder="Wpisz email lub login" required>
+          </div>
+          <div class="form-group">
+            <label>Proxy</label>
+            <input type="text" class="form-control" placeholder="Wpisz proxy (opcjonalnie)">
+          </div>
+          <button type="submit" class="btn btn-primary">Dodaj</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Funkcje dla przycisków globalnych
+  function testSession() {
+    alert('🧪 Testowanie sesji...');
+  }
+
+  function refreshSession() {
+    alert('🔄 Sesja została odświeżona!');
+  }
+
+  function exportCSV() {
+    let rows = [["Email / Login", "Status", "Proxy", "Aktywność"]];
+    $('#accountsTable tbody tr').each(function() {
+      let cols = $(this).find('td').map(function() {
+        return $(this).text().trim();
+      }).get();
+      rows.push(cols.slice(0, 4)); // Pomijamy przyciski Akcje
+    });
+    let csvContent = rows.map(e => e.join(",")).join("\n");
+    let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    let link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'konta.csv';
+    link.click();
+  }
+
+  // Funkcje dla wierszy tabeli
+  function refreshAccount(btn) {
+    let row = btn.closest('tr');
+    alert('🔄 Odświeżono konto: ' + row.cells[0].innerText);
+  }
+
+  function deleteAccount(btn) {
+    if (confirm('🗑 Czy na pewno usunąć to konto?')) {
+      btn.closest('tr').remove();
+    }
+  }
+
+  // Dodawanie nowego konta
+  $('#addAccountForm').submit(function (e) {
+    e.preventDefault();
+    let email = $(this).find('input').eq(0).val();
+    let proxy = $(this).find('input').eq(1).val() || '–';
+    let newRow = `
+      <tr>
+        <td>${email}</td>
+        <td><span class="badge badge-success">Aktywne</span></td>
+        <td>${proxy}</td>
+        <td>Ostatnia aktywność: teraz</td>
+        <td>
+          <button class="btn btn-sm btn-primary" onclick="refreshAccount(this)">🔄</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteAccount(this)">🗑</button>
+        </td>
+      </tr>`;
+    $('#accountsTable tbody').append(newRow);
+    $('#addAccountModal').modal('hide');
+    this.reset();
+  });
+</script>
+{% endblock javascripts %}

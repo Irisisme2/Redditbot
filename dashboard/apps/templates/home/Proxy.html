@@ -1,0 +1,194 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Proxy Manager{% endblock title %}
+
+{% block stylesheets %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body {
+    background-color: #f5f7fa;
+    color: #444;
+  }
+  .dark-mode {
+    background-color: #2b2e33;
+    color: #d1d5db;
+  }
+  .card {
+    border-radius: 1rem;
+    box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+  }
+  .dark-mode .card {
+    background-color: #3a3f47;
+  }
+  .table thead th {
+    background-color: #eef1f5;
+    border: none;
+    cursor: pointer;
+    color: #555;
+  }
+  .dark-mode .table thead th {
+    background-color: #454a52;
+    color: #e5e7eb;
+  }
+  .table tbody tr:hover {
+    background-color: #f1f3f6;
+  }
+  .dark-mode .table tbody tr:hover {
+    background-color: #4b5058;
+  }
+  .badge-success {
+    background-color: #a8e6cf;
+    color: #255d4e;
+  }
+  .badge-danger {
+    background-color: #ffb3b3;
+    color: #8b2f2f;
+  }
+  .badge-warning {
+    background-color: #ffe0b2;
+    color: #8c6c21;
+  }
+  .btn {
+    border-radius: 0.5rem;
+  }
+  .toggle-dark {
+    cursor: pointer;
+  }
+</style>
+{% endblock stylesheets %}
+
+{% block content %}
+<div class="header pb-7 pt-5">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-xl-12">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+              <h3 class="mb-0">🌐 Proxy Manager</h3>
+              <small class="text-muted">Zarządzaj i monitoruj swoje proxy</small>
+            </div>
+            <div class="d-flex header-actions align-items-center flex-wrap gap-2">
+              <input type="text" id="searchInput" class="form-control form-control-sm mr-2" placeholder="🔎 Szukaj proxy...">
+              <button class="btn btn-light btn-sm toggle-dark" onclick="toggleDarkMode()">
+                🌓 Tryb ciemny
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="testAllProxies()">
+                🔁 Testuj wszystkie
+              </button>
+              <button class="btn btn-outline-success btn-sm" data-toggle="modal" data-target="#addProxyModal">
+                ➕ Dodaj proxy
+              </button>
+              <button class="btn btn-outline-info btn-sm" onclick="exportProxies()">
+                📤 Eksportuj
+              </button>
+              <button class="btn btn-outline-primary btn-sm" onclick="importProxies()">
+                📥 Importuj
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="mb-3">
+              <h5>📊 Zdrowie proxy</h5>
+              <div class="progress" style="height: 18px;">
+                <div id="healthyProgress" class="progress-bar bg-success" role="progressbar" style="width: 60%; background-color: #b2dfdb;">60% działa</div>
+                <div id="badProgress" class="progress-bar bg-danger" role="progressbar" style="width: 20%; background-color: #ffcdd2;">20% padło</div>
+                <div id="warnProgress" class="progress-bar bg-warning" role="progressbar" style="width: 20%; background-color: #ffe0b2;">20% ostrzeżeń</div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-items-center" id="proxyTable">
+                <thead class="thead-light">
+                  <tr>
+                    <th onclick="sortTable(0)">🌐 Adres</th>
+                    <th onclick="sortTable(1)">⚡ Typ</th>
+                    <th onclick="sortTable(2)">📶 Status</th>
+                    <th onclick="sortTable(3)">⏱ Ostatnie użycie</th>
+                    <th class="text-center">⚙️ Akcje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>123.45.67.89:8080</td>
+                    <td>HTTP</td>
+                    <td><span class="badge badge-success">Działa</span></td>
+                    <td>5 min temu</td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" onclick="testProxy(this)">🔁</button>
+                        <button class="btn btn-outline-danger" onclick="deleteProxy(this)">🗑</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>98.76.54.32:3128</td>
+                    <td>SOCKS5</td>
+                    <td><span class="badge badge-danger">Niedostępne</span></td>
+                    <td>2 dni temu</td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" onclick="testProxy(this)">🔁</button>
+                        <button class="btn btn-outline-danger" onclick="deleteProxy(this)">🗑</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>192.168.1.100:1080</td>
+                    <td>HTTPS</td>
+                    <td><span class="badge badge-warning">Wymaga uwagi</span></td>
+                    <td>Brak danych</td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-outline-primary" onclick="testProxy(this)">🔁</button>
+                        <button class="btn btn-outline-danger" onclick="deleteProxy(this)">🗑</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% include "includes/footer.html" %}
+  </div>
+</div>
+{% endblock content %}
+
+{% block javascripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+  }
+
+  function testAllProxies() {
+    alert('🔁 Testuję wszystkie proxy...');
+  }
+
+  function testProxy(btn) {
+    let row = btn.closest('tr');
+    alert('🔁 Testuję proxy: ' + row.cells[0].innerText);
+  }
+
+  function deleteProxy(btn) {
+    if (confirm('🗑 Czy na pewno usunąć to proxy?')) {
+      btn.closest('tr').remove();
+    }
+  }
+
+  function exportProxies() {
+    alert('📤 Funkcja eksportu w przygotowaniu...');
+  }
+
+  function importProxies() {
+    alert('📥 Funkcja importu w przygotowaniu...');
+  }
+</script>
+{% endblock javascripts %}

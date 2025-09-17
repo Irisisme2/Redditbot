@@ -1,0 +1,62 @@
+<nav class="sidenav navbar navbar-vertical fixed-left navbar-expand-xs navbar-light bg-white" id="sidenav-main">
+  <div class="scrollbar-inner">
+    <!-- Brand -->
+    <div class="navbar-inner">
+      <!-- Collapse -->
+      <div class="collapse navbar-collapse" id="sidenav-collapse-main">
+        <!-- Nav items -->
+        <ul class="navbar-nav">
+          <!-- Dashboard -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'dashboard' in segment %} active {% endif %}" href="/index.html">
+              <i class="ni ni-tv-2 text-primary"></i>
+              <span class="nav-link-text">Dashboard</span>
+            </a>
+          </li>
+
+          <!-- Konta Reddit -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'accounts' in segment %} active {% endif %}" href="/Konta.html">
+              <i class="ni ni-single-02 text-orange"></i>
+              <span class="nav-link-text">Konta Reddit</span>
+            </a>
+          </li>
+
+          <!-- Proxy -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'proxy' in segment %} active {% endif %}" href="/Proxy.html">
+              <i class="ni ni-badge text-green"></i>
+              <span class="nav-link-text">Proxy</span>
+            </a>
+          </li>
+
+          <!-- AI / Prompt Manager -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'ai' in segment %} active {% endif %}" href="/ai.html">
+              <i class="ni ni-hat-3 text-purple"></i>
+              <span class="nav-link-text">AI / Prompt Manager</span>
+            </a>
+          </li>
+
+          <!-- Dziennik działań -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'logs' in segment %} active {% endif %}" href="/logs.html">
+              <i class="ni ni-collection text-info"></i>
+              <span class="nav-link-text">Dziennik działań</span>
+            </a>
+          </li>
+
+          <!-- Ustawienia -->
+          <li class="nav-item">
+            <a class="nav-link {% if 'settings' in segment %} active {% endif %}" href="/settings.html">
+              <i class="ni ni-settings-gear-65 text-dark"></i>
+              <span class="nav-link-text">Ustawienia</span>
+            </a>
+          </li>
+        </ul>
+        <!-- Divider -->
+        <hr class="my-3">
+      </div>
+    </div>
+  </div>
+</nav>
